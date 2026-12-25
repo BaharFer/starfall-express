@@ -11,7 +11,7 @@ export function follow(initial) {
     }
     const frequency = 13
     const error = travel - goal
-    const offset = Math.sign(error) * Math.min(Math.abs(error), 0.68 + 0.23 * Math.abs(error))
+    const offset = Math.sign(error) * Math.min(Math.abs(error), 0.59 + 0.12 * Math.abs(error))
     const impulse = velocity + offset * frequency
     const decay = Math.exp(-frequency * dt)
     travel += (offset + impulse * dt) * decay - offset

@@ -57,7 +57,7 @@ export function eyelids(eye, skin, hair, side) {
   })
   let previous = ''
   return (blink, joy) => {
-    const state = blink + ',' + joy
+    const state = Math.round(blink * 512) + Math.round(joy * 512) * 1024
     if (previous === state) return
     previous = state
     for (let i = 0; i <= 24; i++) {

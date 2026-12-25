@@ -165,3 +165,14 @@ reduce.onchange = () => {
 }
 frame(0, 0)
 gsap.ticker.add(frame)
+if (world && 'requestIdleCallback' in window) {
+  const prepare = () => {
+    if (document.hidden || Math.abs(scroll.progress * routeLength - travel) > 0.002) {
+      setTimeout(() => requestIdleCallback(prepare), 500)
+      return
+    }
+    world.preparePhoto()
+    dirty = true
+  }
+  setTimeout(() => requestIdleCallback(prepare), 350)
+}

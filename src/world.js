@@ -152,7 +152,11 @@ export function journey(canvas) {
   function resize() {
     // Bound fragment shading cost in either orientation, including Retina tablets.
     const budget = innerWidth <= 1024 || matchMedia('(pointer:coarse)').matches ? 1050000 : 1550000
-    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (innerWidth * innerHeight)))
+    const ratio = Math.min(
+      devicePixelRatio,
+      innerWidth < 600 ? 1.3 : 1.5,
+      Math.sqrt(budget / (innerWidth * innerHeight)),
+    )
     renderer.setPixelRatio(ratio)
     renderer.setSize(innerWidth, innerHeight, false)
     pipeline?.resize()
@@ -160,6 +164,7 @@ export function journey(canvas) {
   }
   resize()
   let time = 0
+  let previousX
   let direction = 0,
     drift = 0
   addEventListener('pointermove', (e) => {
@@ -189,22 +194,26 @@ export function journey(canvas) {
     const x = trainX(travel)
     tree(p, time)
     candle.intensity = 1.03 + 0.086 * Math.sin(time * 8) + 0.052 * Math.sin(time * 19)
-    placeCar(train, x, 0)
-    coaches.forEach((car, i) => placeCar(car, x, i + 1))
-    joints.forEach((link, i) => {
-      vehicles[i].localToWorld(pin.set(centers[i] + 2.52, 0.849, 0))
-      vehicles[i + 1].localToWorld(socket.set(centers[i + 1] - 2.52, 0.849, 0))
-      link.position.lerpVectors(pin, socket, 0.5)
-      link.scale.y = pin.distanceTo(socket)
-      link.quaternion.setFromUnitVectors(upAxis, pin.sub(socket).normalize())
-    })
+    // The train stays parked for several chapters. Reuse its wheel and coupling poses.
+    if (x !== previousX) {
+      previousX = x
+      placeCar(train, x, 0)
+      coaches.forEach((car, i) => placeCar(car, x, i + 1))
+      joints.forEach((link, i) => {
+        vehicles[i].localToWorld(pin.set(centers[i] + 2.52, 0.849, 0))
+        vehicles[i + 1].localToWorld(socket.set(centers[i + 1] - 2.52, 0.849, 0))
+        link.position.lerpVectors(pin, socket, 0.5)
+        link.scale.y = pin.distanceTo(socket)
+        link.quaternion.setFromUnitVectors(upAxis, pin.sub(socket).normalize())
+      })
+      for (const wheel of wheels) wheel.rotation.z = -x / 0.59
+      for (const rod of rods) {
+        rod.position.x = 0.28 * Math.cos(-x / 0.59)
+        rod.position.y = 0.74 + 0.28 * Math.sin(-x / 0.59)
+      }
+    }
     gifts(schedule, travel, time)
     lightRig(train.position.x, train.position.z, schedule.stop !== -1 && !indoors)
-    for (const wheel of wheels) wheel.rotation.z = -x / 0.59
-    for (const rod of rods) {
-      rod.position.x = 0.28 * Math.cos(-x / 0.59)
-      rod.position.y = 0.74 + 0.28 * Math.sin(-x / 0.59)
-    }
     const rise = T.MathUtils.smootherstep(p, 6.42, 7.28)
     const finish = T.MathUtils.smootherstep(p, 7.12, 8)
     rail(
@@ -220,7 +229,7 @@ export function journey(canvas) {
     const passingTree =
       T.MathUtils.smootherstep(p, 2.66, 3.2) * (1 - T.MathUtils.smootherstep(p, 4.05, 4.49))
     if (!indoors) animateSteam(time, Math.max(passingTree, schedule.weight * 0.86))
-    spray.visible = p < 7
+    spray.visible = p < 7 && schedule.weight < 1
     if (spray.visible) {
       spray.material.opacity = 0.46 * (1 - stop) * (1 - schedule.weight)
       for (let i = 0; i < seeds.length / 3; i++) {
@@ -256,5 +265,12 @@ export function journey(canvas) {
     renderer.render(scene, camera)
     pipeline?.resolve(focus)
   }
-  return { resize, draw }
+  // Prepare the keepsake while the opening view is still. Navigation can
+  // also request it synchronously if the user goes straight to the ending.
+  function preparePhoto() {
+    if (taken) return
+    taken = true
+    draw(arrival, 0, true)
+  }
+  return { resize, draw, preparePhoto }
 }
