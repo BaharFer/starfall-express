@@ -35,8 +35,16 @@ canvas,
   height: 100%;
   overflow: hidden;
 }
+#cover {
+  object-fit: cover;
+  object-position: 60% center;
+  visibility: hidden;
+}
 .fallback #cover {
-  background: url(/express.webp) 60% center/cover;
+  visibility: visible;
+}
+.fallback canvas {
+  visibility: hidden;
 }
 #shade {
   background:
@@ -205,9 +213,9 @@ h2 {
 }
 @media (max-aspect-ratio: 1/1) {
   .fallback #cover {
-    background-size: auto 78%;
-    background-repeat: no-repeat;
-    background-position: 72% bottom;
+    height: 78%;
+    top: auto;
+    object-position: 72% bottom;
   }
   #shade {
     background: linear-gradient(

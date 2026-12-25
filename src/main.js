@@ -1,11 +1,8 @@
 import { setupSound } from './sound.js'
-import { stops, length as routeLength, storyPosition } from './route.js'
+import { stops, length as routeLength, storyPosition } from './timeline.js'
 import { follow } from './motion.js'
 import { story as chapters, sources } from './story.js'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { journey } from './world.js'
-gsap.registerPlugin(ScrollTrigger)
 const el = (s) => document.querySelector(s)
 const last = chapters.length - 1
 document.body.style.height = 'calc(100dvh + ' + routeLength * 100 + 'svh)'
@@ -24,6 +21,7 @@ let index = 0,
   move
 function go(n) {
   if (dialog.open) dialog.close()
+  startScene()
   const target = (stops[n] * (document.documentElement.scrollHeight - innerHeight)) / routeLength
   move?.kill()
   if (reduce.matches) {
@@ -65,7 +63,13 @@ el('#menu').onclick = () => {
 }
 el('#close').onclick = () => dialog.close()
 el('#home').onclick = () => go(0)
-el('#next').onclick = () => go((index + 1) % chapters.length)
+el('#next').onclick = () => {
+  if (!world && !sceneUnavailable) {
+    startScene()
+    return
+  }
+  go((index + 1) % chapters.length)
+}
 addEventListener('keydown', (e) => {
   if (dialog.open) return
   if (e.key === 'ArrowRight') go(Math.min(last, index + 1))
@@ -74,8 +78,7 @@ addEventListener('keydown', (e) => {
 setupSound(el('#sound'))
 const canvas = el('canvas')
 let world
-if (canvas.getContext('webgl2', { alpha: true, antialias: false })) world = journey(canvas)
-if (!world) document.body.classList.add('fallback')
+let sceneUnavailable = false
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault()
   document.body.classList.add('fallback')
@@ -114,7 +117,13 @@ function chapter(n, immediate = false) {
       )
   }
   el('#next span').textContent =
-    n === 0 ? 'Scroll to begin' : n === last ? 'Read again' : 'Keep scrolling'
+    n === 0
+      ? world || sceneUnavailable
+        ? 'Scroll to begin'
+        : 'Start 3D journey'
+      : n === last
+        ? 'Read again'
+        : 'Keep scrolling'
   el('b').textContent = n === last ? '↑' : '↓'
   el('#progress span').textContent = String(n + 1).padStart(2, '0')
   links.forEach((btn, i) =>
@@ -122,25 +131,37 @@ function chapter(n, immediate = false) {
   )
 }
 // Keep native scrolling and the 3D camera on one playhead.
-ScrollTrigger.config({ ignoreMobileResize: true })
-const scroll = ScrollTrigger.create({ start: 0, end: 'max' })
-let travel = scroll.progress * routeLength,
+let scrollRange = document.documentElement.scrollHeight - innerHeight
+function scrollProgress() {
+  return scrollRange > 0 ? Math.max(0, Math.min(1, scrollY / scrollRange)) : 0
+}
+let travel = scrollProgress() * routeLength,
   dirty = true
+let renderTime = 0
 const advance = follow(travel)
 chapter(Math.round(storyPosition(travel)), true)
 function frame(time, delta) {
   if (document.hidden) return
   const dt = Math.min(0.064, delta / 1000)
   const previous = travel
-  travel = advance(scroll.progress * routeLength, dt, reduce.matches)
+  travel = advance(scrollProgress() * routeLength, dt, reduce.matches)
   const position = storyPosition(travel)
   const n = Math.round(position)
   const changed = n !== index
   if (changed) chapter(n, reduce.matches)
   if (dirty || travel !== previous)
     meter.style.transform = 'scaleX(' + (position + 1) / chapters.length + ')'
-  if (!reduce.matches || dirty || changed)
-    world?.draw(reduce.matches ? stops[n] : travel, reduce.matches ? 0 : dt)
+  if (world) {
+    renderTime += dt
+    if (dirty || (reduce.matches ? changed : renderTime >= 0.03)) {
+      world.draw(
+        reduce.matches ? stops[n] : travel,
+        reduce.matches ? 0 : renderTime,
+        Math.abs(travel - previous) > 0.003,
+      )
+      renderTime = 0
+    }
+  }
   dirty = false
 }
 // Preserve the chapter on rotation and coalesce visual viewport updates.
@@ -149,10 +170,10 @@ let resizeFrame,
 addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame)
   resizeFrame = requestAnimationFrame(() => {
+    scrollRange = document.documentElement.scrollHeight - innerHeight
     if (innerWidth !== viewportWidth) {
       viewportWidth = innerWidth
-      const progress = scroll.progress
-      ScrollTrigger.refresh()
+      const progress = travel / routeLength
       scrollTo(0, progress * (document.documentElement.scrollHeight - innerHeight))
     }
     world?.resize()
@@ -165,14 +186,32 @@ reduce.onchange = () => {
 }
 frame(0, 0)
 gsap.ticker.add(frame)
-if (world && 'requestIdleCallback' in window) {
-  const prepare = () => {
-    if (document.hidden || Math.abs(scroll.progress * routeLength - travel) > 0.002) {
-      setTimeout(() => requestIdleCallback(prepare), 500)
-      return
-    }
-    world.preparePhoto()
-    dirty = true
+// Keep the opening screen interactive while WebGL starts on entry.
+async function startScene() {
+  if (world || canvas.dataset.initializing) return
+  canvas.dataset.initializing = 'true'
+  const nextLabel = el('#next span')
+  nextLabel.textContent = 'Loading 3D…'
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+  if (!canvas.getContext('webgl2', { alpha: true, antialias: false })) {
+    sceneUnavailable = true
+    chapter(index, true)
+    return
   }
-  setTimeout(() => requestIdleCallback(prepare), 350)
+  try {
+    const { journey } = await import('./world.js')
+    world = await journey(canvas)
+    dirty = true
+    frame(0, 0)
+    document.body.classList.remove('fallback')
+    chapter(index, true)
+  } catch (error) {
+    sceneUnavailable = true
+    chapter(index, true)
+    console.error('Unable to initialize the 3D scene', error)
+  }
+}
+// Scroll and navigation are alternate ways to enter the same 3D journey.
+for (const event of ['scroll', 'wheel']) {
+  addEventListener(event, startScene, { once: true, passive: true })
 }

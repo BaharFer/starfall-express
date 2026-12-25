@@ -8,7 +8,9 @@ import * as T from 'three'
 import { part, brass, lighting, random as rand } from './model.js'
 import { engine } from './engine.js'
 import { village } from './village.js'
-export function journey(canvas) {
+const yieldFrame = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+export async function journey(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: false })
   renderer.autoClear = false
   const pipeline = film(renderer)
@@ -16,13 +18,16 @@ export function journey(canvas) {
     camera = new T.PerspectiveCamera(42, 1, 0.1, 95)
   const night = 0x061831
   scene.fog = new T.FogExp2(night, 0.032)
+  await yieldFrame()
   const lightRig = lighting(renderer, scene)
+  await yieldFrame()
   const { train, wheels, rods, candle, coaches } = engine()
   scene.add(train, ...coaches)
   const photograph = new T.WebGLRenderTarget(1152, 768, {
     type: pipeline ? T.HalfFloatType : T.UnsignedByteType,
   })
   let taken = false
+  await yieldFrame()
   const gifts = giftStops(scene, train, photograph.texture)
   const vehicles = [train, ...coaches]
   const joints = coaches.map(() => {
@@ -36,7 +41,9 @@ export function journey(canvas) {
   const pin = new T.Vector3(),
     socket = new T.Vector3(),
     upAxis = new T.Vector3(0, 1, 0)
+  await yieldFrame()
   const { land, windows, tree } = village(scene)
+  await yieldFrame()
   const shape = new T.Shape()
   for (let i = 0; i < 10; i++) {
     const r = i % 2 ? 0.42 : 0.94,
@@ -149,12 +156,14 @@ export function journey(canvas) {
   star.add(halo)
   const snow = snowfall(scene, map, rand)
   const animateSteam = steam(train)
+  let sharp = false
+  let stillTime = 0
   function resize() {
     // Bound fragment shading cost in either orientation, including Retina tablets.
     const budget = innerWidth <= 1024 || matchMedia('(pointer:coarse)').matches ? 1050000 : 1550000
     const ratio = Math.min(
       devicePixelRatio,
-      innerWidth < 600 ? 1.3 : 1.5,
+      innerWidth < 600 ? (sharp ? 1.65 : 1.3) : 1.5,
       Math.sqrt(budget / (innerWidth * innerHeight)),
     )
     renderer.setPixelRatio(ratio)
@@ -265,12 +274,16 @@ export function journey(canvas) {
     renderer.render(scene, camera)
     pipeline?.resolve(focus)
   }
-  // Prepare the keepsake while the opening view is still. Navigation can
-  // also request it synchronously if the user goes straight to the ending.
-  function preparePhoto() {
-    if (taken) return
-    taken = true
-    draw(arrival, 0, true)
+  return {
+    resize,
+    draw(distance, dt, moving) {
+      stillTime = moving ? 0 : stillTime + dt
+      const detailed = innerWidth < 600 && (dt === 0 || stillTime > 0.45)
+      if (sharp !== detailed) {
+        sharp = detailed
+        resize()
+      }
+      draw(distance, dt)
+    },
   }
-  return { resize, draw, preparePhoto }
 }

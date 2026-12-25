@@ -5,7 +5,9 @@ export function setupSound(sound) {
   sound.after(song)
   function soundState(on) {
     sound.setAttribute('aria-pressed', String(on))
-    sound.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
+    const label = on ? 'Sound on' : 'Sound off'
+    sound.setAttribute('aria-label', label)
+    sound.querySelector('span').textContent = label
   }
   song.onplaying = () => soundState(true)
   song.onpause = song.onended = () => soundState(false)

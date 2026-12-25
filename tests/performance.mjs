@@ -21,6 +21,8 @@ try {
       if (r.status() >= 400) errors.push(r.url())
     })
     await page.goto(process.env.SITE_URL || 'http://127.0.0.1:4173/')
+    await page.getByRole('button', { name: /Start 3D journey/ }).click()
+    await page.locator('body.fallback').waitFor({ state: 'detached', timeout: 30000 })
     await page.waitForFunction(
       () =>
         document.querySelector('canvas').width > 300 &&
