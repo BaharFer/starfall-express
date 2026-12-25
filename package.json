@@ -1,0 +1,30 @@
+{
+  "name": "starfall-express",
+  "version": "1.0.0",
+  "description": "An interactive 3D Christmas train journey through a winter village.",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test:scene": "node tests/clearance.mjs && node tests/handoffs.mjs && node tests/sightlines.mjs",
+    "test:browser": "node tests/look.mjs && node tests/verify.mjs && node tests/tracking.mjs",
+    "test": "npm run test:scene && npm run test:browser",
+    "benchmark": "node tests/performance.mjs",
+    "format": "prettier --write src tests index.html vite.config.js package.json",
+    "deploy": "npm run build && gh-pages -d dist --nojekyll"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "gsap": "^3.15.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "gh-pages": "^6.3.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

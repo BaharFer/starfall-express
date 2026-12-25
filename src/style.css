@@ -1,0 +1,385 @@
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/dm-sans/latin-400.css';
+* {
+  box-sizing: border-box;
+}
+:root {
+  --gold: #ffda93;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  color: #fff7e6;
+  background: #071929;
+  font:
+    16px 'DM Sans',
+    sans-serif;
+}
+html {
+  scrollbar-width: none;
+  overflow-anchor: none;
+}
+body {
+  margin: 0;
+  height: 4425svh;
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
+}
+#stage,
+#cover,
+canvas,
+#shade {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.fallback #cover {
+  background: url(/express.webp) 60% center/cover;
+}
+#shade {
+  background:
+    linear-gradient(90deg, rgba(2, 14, 29, 0.84), rgba(4, 17, 30, 0.69) 33%, transparent 57%),
+    linear-gradient(#04132488, transparent 23%, transparent 73%, #031021c9);
+}
+button {
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  transition: color 0.25s;
+}
+button:hover,
+button[aria-pressed='true'],
+button[aria-current='step'] {
+  color: var(--gold);
+}
+header,
+footer {
+  position: absolute;
+  left: 4.7%;
+  right: 4.7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  top: 4.6%;
+}
+#home {
+  font: bold 29px var(--serif);
+  letter-spacing: -1px;
+  gap: 8px;
+}
+#home svg,
+#sound svg {
+  color: var(--gold);
+}
+nav {
+  display: flex;
+  gap: 34px;
+  font-size: 15px;
+}
+main {
+  position: absolute;
+  top: 50%;
+  left: 7%;
+  width: 40%;
+  text-align: center;
+  translate: 0 -50%;
+}
+#label,
+#next,
+#progress {
+  font-size: 12px;
+  letter-spacing: 0.23em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  justify-content: center;
+}
+#label {
+  color: var(--gold);
+  font-size: clamp(10px, 1vw, 15px);
+  letter-spacing: 0.32em;
+}
+i {
+  width: 3.7vw;
+  height: 1px;
+  background: var(--gold);
+  position: relative;
+}
+i:after {
+  content: '✦';
+  position: absolute;
+  right: -5px;
+  top: 0;
+  transform: translateY(-50%);
+  letter-spacing: 0;
+}
+i:last-child {
+  transform: rotate(180deg);
+}
+h1 {
+  font: 500 min(8.35vw, 15vh)/0.87 var(--serif);
+  letter-spacing: -0.055em;
+  margin: 0.27em 0 0.32em;
+}
+em {
+  color: var(--gold);
+  font-size: 1.13em;
+}
+p {
+  font-size: clamp(16px, 1.35vw, 23px);
+  line-height: 1.6;
+  max-width: 22em;
+  margin: auto;
+  text-wrap: balance;
+}
+footer {
+  bottom: 5%;
+}
+b {
+  border: 1px solid #ffda9399;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font: 24px Arial;
+  letter-spacing: 0;
+}
+#progress {
+  color: #fffc;
+  letter-spacing: 0.12em;
+  font-size: 14px;
+}
+#progress span {
+  color: var(--gold);
+}
+#progress > div {
+  width: 11vw;
+  height: 2px;
+  background: #fff4;
+}
+#progress div div {
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transform: scaleX(0.2);
+}
+dialog {
+  background: #0b2132;
+  color: inherit;
+  border: 1px solid #efcc8855;
+  width: min(420px, 90%);
+  padding: 30px;
+}
+dialog::backdrop {
+  background: #031221dd;
+}
+dialog button {
+  width: 100%;
+  font-size: 18px;
+  border-top: 1px solid #fff3;
+  min-height: 55px;
+}
+#close {
+  float: right;
+  width: auto;
+  border: 0;
+  font-size: 30px;
+}
+h2 {
+  font: 40px var(--serif);
+  margin: 0 0 20px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .fallback #cover {
+    background-size: auto 78%;
+    background-repeat: no-repeat;
+    background-position: 72% bottom;
+  }
+  #shade {
+    background: linear-gradient(
+      #061727 20%,
+      #061727db 30%,
+      transparent 58%,
+      transparent 80%,
+      #031021ef
+    );
+  }
+  main {
+    left: 4%;
+    width: 92%;
+    top: 14%;
+    translate: none;
+  }
+  h1 {
+    font-size: min(16vw, 10svh);
+    margin: 0.23em 0;
+  }
+  p {
+    font-size: min(4vw, 2.1svh);
+  }
+  header {
+    top: 2%;
+  }
+  footer {
+    bottom: 3%;
+  }
+  #sound span {
+    display: none;
+  }
+  nav {
+    gap: 15px;
+    font-size: 13px;
+  }
+  #home {
+    font-size: 22px;
+    gap: 4px;
+  }
+  #home svg {
+    width: 36px;
+  }
+  #next,
+  #progress {
+    font-size: 10px;
+    gap: 10px;
+  }
+  b {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  header {
+    top: 1%;
+  }
+  footer {
+    bottom: 1%;
+  }
+  p {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 12vh;
+  }
+  #label {
+    font-size: 9px;
+  }
+}
+#label[hidden] {
+  display: none;
+}
+#progress strong {
+  font-weight: 400;
+}
+.story h1 {
+  font-size: min(6.6vw, 12vh);
+  margin-top: 0;
+}
+.story p {
+  max-width: 23em;
+  text-shadow: 0 1px 5px #031225;
+}
+dialog {
+  max-height: 85svh;
+  overscroll-behavior: contain;
+}
+dialog button {
+  min-height: 47px;
+}
+details {
+  margin-top: 16px;
+}
+summary,
+details a {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 14px;
+}
+details a {
+  display: block;
+  color: inherit;
+  margin-top: 12px;
+}
+#close {
+  position: sticky;
+  top: 0;
+  background: #0b2132;
+  width: 44px;
+  justify-content: center;
+}
+@media (max-aspect-ratio: 1/1) {
+  .story h1 {
+    font-size: min(12.8vw, 8svh);
+  }
+  .story p {
+    font-size: clamp(14px, 3.98vw, 18px);
+    line-height: 1.43;
+  }
+  #shade {
+    background: linear-gradient(
+      #061727 12%,
+      #061727ec 33%,
+      transparent 55%,
+      transparent 80%,
+      #031021ef
+    );
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  main {
+    top: 12%;
+  }
+  .story h1 {
+    font-size: 7svh;
+  }
+  .story p {
+    line-height: 1.3;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .story h1 {
+    font-size: 10vh;
+  }
+  .story p {
+    line-height: 1.4;
+  }
+}
+
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  main {
+    top: 11%;
+    width: 84%;
+    left: 8%;
+  }
+  .story h1 {
+    font-size: min(10vw, 7.1svh);
+  }
+  .story p,
+  p {
+    max-width: 31em;
+    font-size: min(2.4vw, 1.9svh);
+  }
+  #home {
+    font-size: 27px;
+  }
+  #sound span {
+    display: inline;
+  }
+  nav {
+    gap: 26px;
+    font-size: 15px;
+  }
+}
