@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2228%22 font-size=%2230%22 fill=%22orange%22%3E★%3C/text%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Follow the Starfall Express through a snowy village in an interactive 3D Christmas story."
+    />
+    <title>The Starfall Express · Wintertide</title>
+    <script type="module" crossorigin src="./assets/index-Ca8zamF8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-DhtANuiT.js">
+    <link rel="modulepreload" crossorigin href="./assets/animation-CEEG_VF8.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-eUf8VVs1.css">
+  </head>
+  <body>
+    <div id="stage">
+      <div id="cover"></div>
+      <canvas aria-hidden="true"></canvas>
+      <div id="shade"></div>
+      <header>
+        <button id="home" aria-label="Wintertide, return to beginning">
+          <svg viewBox="0 0 64 54" width="52" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 45 21 17 38 43M27 27 37 12 62 45H2M12 31l8-4 4 5 4-2M32 21l6 4 5-4" />
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M14 0l2 8 7 2-7 2-2 8-2-8-7-2 7-2zM51 4l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"
+            /></svg
+          >Wintertide
+        </button>
+        <nav>
+          <button id="sound" aria-label="Christmas music" aria-pressed="false">
+            <svg
+              width="26"
+              height="22"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            >
+              <path d="M2 9v4m5-7v10m5-14v18m5-13v8m5-6v4" /></svg
+            ><span>Sound off</span>
+          </button>
+          <button id="menu">
+            Journey
+            <svg width="25" height="16" stroke="currentColor"><path d="M0 4h25M0 12h25" /></svg>
+          </button>
+        </nav>
+      </header>
+      <main aria-live="polite">
+        <div id="copy">
+          <div id="label"><i></i><span>A Christmas Journey</span><i></i></div>
+          <h1>The Starfall<br /><em>Express</em></h1>
+          <p>
+            Christmas parcels ride the Starfall Express tonight. Follow the tracks to see who’s
+            waiting at each stop.
+          </p>
+        </div>
+      </main>
+      <footer>
+        <button id="next"><b>↓</b><span>Scroll to begin</span></button>
+        <div id="progress">
+          <span>01</span>
+          <div><div></div></div>
+          <strong>19</strong>
+        </div>
+      </footer>
+    </div>
+    <dialog aria-label="Journey">
+      <button id="close" aria-label="Close chapters">×</button>
+      <h2>Journey</h2>
+      <details><summary>Story sources</summary></details>
+    </dialog>
+  </body>
+</html>
