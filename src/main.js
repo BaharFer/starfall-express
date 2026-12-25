@@ -2,7 +2,6 @@ import { setupSound } from './sound.js'
 import { stops, length as routeLength, storyPosition } from './timeline.js'
 import { follow } from './motion.js'
 import { story as chapters, sources } from './story.js'
-import { gsap } from 'gsap'
 const el = (s) => document.querySelector(s)
 const last = chapters.length - 1
 document.body.style.height = 'calc(100dvh + ' + routeLength * 100 + 'svh)'
@@ -17,38 +16,14 @@ for (const [title, url] of sources) {
 }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const dialog = el('dialog')
-let index = 0,
-  move
+let index = 0
 function go(n) {
   if (dialog.open) dialog.close()
   startScene()
-  const target = (stops[n] * (document.documentElement.scrollHeight - innerHeight)) / routeLength
-  move?.kill()
-  if (reduce.matches) {
-    scrollTo(0, target)
-    return
-  }
-  const cursor = { y: scrollY }
-  const spans = Math.abs(target - scrollY) / innerHeight
-  move = gsap.to(cursor, {
-    y: target,
-    duration: Math.min(3.1, 0.4 + 0.68 * spans),
-    ease: 'power1.inOut',
-    onUpdate: () => scrollTo(0, cursor.y),
-    onComplete: () => {
-      move = null
-    },
+  scrollTo({
+    top: (stops[n] * scrollRange) / routeLength,
+    behavior: reduce.matches ? 'instant' : 'smooth',
   })
-}
-for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-  addEventListener(
-    event,
-    () => {
-      move?.kill()
-      move = null
-    },
-    { passive: true },
-  )
 }
 chapters.forEach(([a, b], n) => {
   const link = document.createElement('button')
@@ -101,20 +76,16 @@ function chapter(n, immediate = false) {
     el('#label').hidden = n !== 0
     copyBlock.classList.toggle('story', n !== 0)
   }
-  transition?.kill()
-  if (immediate) {
-    write()
-    gsap.set(copyBlock, { opacity: 1, y: 0 })
-  } else {
-    transition = gsap
-      .timeline()
-      .to(copyBlock, { opacity: 0, y: -direction * 14, duration: 0.16, ease: 'power1.in' })
-      .call(write)
-      .fromTo(
-        copyBlock,
-        { y: direction * 18, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.42, ease: 'power2.out', immediateRender: false },
-      )
+  transition?.cancel()
+  write()
+  if (!immediate) {
+    transition = copyBlock.animate(
+      [
+        { opacity: 0, transform: 'translateY(' + direction * 14 + 'px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 270, easing: 'ease-out' },
+    )
   }
   el('#next span').textContent =
     n === 0
@@ -140,7 +111,7 @@ let travel = scrollProgress() * routeLength,
 let renderTime = 0
 const advance = follow(travel)
 chapter(Math.round(storyPosition(travel)), true)
-function frame(time, delta) {
+function frame(delta) {
   if (document.hidden) return
   const dt = Math.min(0.064, delta / 1000)
   const previous = travel
@@ -184,12 +155,18 @@ reduce.onchange = () => {
   dirty = true
   chapter(index, true)
 }
-frame(0, 0)
-gsap.ticker.add(frame)
+frame(0)
+let lastFrame
+function animate(now) {
+  frame(lastFrame === undefined ? 0 : now - lastFrame)
+  lastFrame = now
+  requestAnimationFrame(animate)
+}
 // Keep the opening screen interactive while WebGL starts on entry.
 async function startScene() {
   if (world || canvas.dataset.initializing) return
   canvas.dataset.initializing = 'true'
+  requestAnimationFrame(animate)
   const nextLabel = el('#next span')
   nextLabel.textContent = 'Loading 3D…'
   await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
@@ -202,7 +179,7 @@ async function startScene() {
     const { journey } = await import('./world.js')
     world = await journey(canvas)
     dirty = true
-    frame(0, 0)
+    frame(0)
     document.body.classList.remove('fallback')
     chapter(index, true)
   } catch (error) {

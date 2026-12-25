@@ -6,10 +6,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [
-            { name: 'three', test: /node_modules\/three\// },
-            { name: 'animation', test: /node_modules\/gsap\// },
-          ],
+          groups: [{ name: 'three', test: /node_modules\/three\// }],
         },
       },
     },
