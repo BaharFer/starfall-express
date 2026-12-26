@@ -39,6 +39,7 @@ el('#menu').onclick = () => {
 el('#close').onclick = () => dialog.close()
 el('#home').onclick = () => go(0)
 el('#next').onclick = () => {
+  startMusic()
   if (!world && !sceneUnavailable) {
     startScene()
     return
@@ -50,7 +51,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') go(Math.min(last, index + 1))
   if (e.key === 'ArrowLeft') go(Math.max(0, index - 1))
 })
-setupSound(el('#sound'))
+const startMusic = setupSound(el('#sound'))
 const canvas = el('canvas')
 let world
 let sceneUnavailable = false
