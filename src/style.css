@@ -36,15 +36,35 @@ canvas,
   overflow: hidden;
 }
 #cover {
+  background: #071929;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 620ms ease-in-out,
+    visibility 0s linear 620ms;
+}
+#cover img {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: 60% center;
-  visibility: hidden;
 }
 .fallback #cover {
+  opacity: 1;
   visibility: visible;
+  transition: none;
 }
 .fallback canvas {
   visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #cover {
+    transition: none;
+  }
 }
 #shade {
   background:
@@ -212,9 +232,8 @@ h2 {
   margin: 0 0 20px;
 }
 @media (max-aspect-ratio: 1/1) {
-  .fallback #cover {
+  #cover img {
     height: 78%;
-    top: auto;
     object-position: 72% bottom;
   }
   #shade {
