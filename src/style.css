@@ -41,8 +41,8 @@ canvas,
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 620ms ease-in-out,
-    visibility 0s linear 620ms;
+    opacity 240ms ease-in-out,
+    visibility 0s linear 240ms;
 }
 #cover img {
   position: absolute;
