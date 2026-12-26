@@ -6,7 +6,7 @@ A scroll-driven Christmas story in 19 scenes. Use the Journey menu or the left a
 
 ## Development
 
-Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` and visit http://127.0.0.1:5173/. The GPU renderer requires WebGL 2. A static cover and the story remain available without it.
+Use Node.js 24 and npm. Run `npm ci`, then `npm run dev` to start the local development server. The GPU renderer requires WebGL 2. A static cover and the story remain available without it.
 
 - `src/main.js` handles navigation and scroll input. `motion.js` smooths the playhead.
 - `src/route.js` controls camera positions and scene timing. `story.js` holds the corresponding text and references.
